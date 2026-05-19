@@ -458,7 +458,8 @@ object Authenticator : Logging {
             // We have not found any credentials, ask the user for permission to reveal this fact.
             context.makeCtap2RequestInfo(AUTHENTICATE_NO_CREDENTIALS, rpId)
         }
-        if (requireUserPresence && context.confirmRequestWithUser(requestInfo) != true)
+        val userPresent = context.confirmRequestWithUser(requestInfo) != false
+        if (requireUserPresence && !userPresent)
             CTAP_ERR(OperationDenied)
         if (!requireUserPresence)
             i { "Processing silent GetAssertion request" }
@@ -470,10 +471,6 @@ object Authenticator : Logging {
             context.notifyUser(requestInfo)
             CTAP_ERR(NoCredentials)
         }
-
-        val userPresent = context.confirmRequestWithUser(requestInfo)
-        if (userPresent != true)
-            CTAP_ERR(OperationDenied)
 
         // At this point, user verification and presence check have been performed if requested.
 

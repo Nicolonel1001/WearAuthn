@@ -254,7 +254,7 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
 
         fun getTimer(): Long {
             val x = armedUntil - System.currentTimeMillis()
-            return return if (x > 0) {
+            return if (x > 0) {
                 (x + 999) / 1000
             } else {
                 0
@@ -266,10 +266,12 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
         }
 
         fun consumeArmed(): Boolean {
-            val armed = isArmed()
-            if (armed)
+
+            if (isArmed()) {
                 armedUntil = 0L
-            return armed
+                return true
+            }
+            return false
         }
 
         fun isArmed(): Boolean {
