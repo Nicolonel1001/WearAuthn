@@ -204,11 +204,12 @@ object Authenticator : Logging {
             addResidentKeyHint = requireResidentKey,
         )
 
-        if (context.confirmRequestWithUser(requestInfo) != true)
+        val userPresent = context.confirmRequestWithUser(requestInfo)
+        if (userPresent != true)
             CTAP_ERR(OperationDenied)
 
         // At this point, user verification and presence check have been performed if requested.
-        val userPresent = true
+
 
         // Step 12
         val (keyAlias, attestationType) =
@@ -470,9 +471,12 @@ object Authenticator : Logging {
             CTAP_ERR(NoCredentials)
         }
 
-        // Step 9
-        // At this point, user presence and verification have been performed if requested.
-        val userPresent = requireUserPresence
+        val userPresent = context.confirmRequestWithUser(requestInfo)
+        if (userPresent != true)
+            CTAP_ERR(OperationDenied)
+
+        // At this point, user verification and presence check have been performed if requested.
+
 
         // If the transport does not allow for interactive credential selection or if silent
         // authentication is requested, return a list of assertions for all applicable credentials.

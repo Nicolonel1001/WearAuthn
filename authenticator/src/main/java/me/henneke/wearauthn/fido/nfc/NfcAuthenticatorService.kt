@@ -67,6 +67,7 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
     private var confirmDeviceCredentialOnDeactivated: Boolean = false
     private var vibrationTimeout = Runnable { cancelVibration() }
 
+
     private lateinit var authenticatorContext: NfcAuthenticatorContext
 
     override fun onCreate() {
@@ -227,6 +228,7 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
                 RESET -> {
                     onDeactivatedMessage = getString(R.string.reset_via_bluetooth_only)
                 }
+
                 USER_NOT_AUTHENTICATED -> {
                     onDeactivatedMessage = getString(R.string.verify_screen_lock_and_retry)
                     confirmDeviceCredentialOnDeactivated = true
@@ -235,12 +237,43 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
         }
 
         override suspend fun confirmRequestWithUser(info: RequestInfo): Boolean {
-            // User presence is always certain with NFC transport.
-            return true
+
+            return NfcUserPresenceGate.consumeArmed()
         }
 
         override suspend fun confirmTransactionWithUser(rpId: String, prompt: String): String? {
             throw IllegalStateException("Transaction confirmation not possible via NFC")
+        }
+
+
+    }
+
+    object NfcUserPresenceGate {
+
+        private var armedUntil : Long = 0L
+
+        fun getTimer(): Long {
+            val x = armedUntil - System.currentTimeMillis()
+            return return if (x > 0) {
+                (x + 999) / 1000
+            } else {
+                0
+            }
+        }
+
+        fun arm(duration: Long = 10_000L) {
+            armedUntil = System.currentTimeMillis() + duration
+        }
+
+        fun consumeArmed(): Boolean {
+            val armed = isArmed()
+            if (armed)
+                armedUntil = 0L
+            return armed
+        }
+
+        fun isArmed(): Boolean {
+            return System.currentTimeMillis() < armedUntil
         }
     }
 

@@ -4,6 +4,17 @@
     android:title="@string/preference_title">
 
     <Preference
+        android:key="preference_arm_nfc_timer_key"
+        android:title="NFC authorization"
+        android:summary="Not armed" />
+    <Preference
+        android:key="@string/preference_arm_nfc_key"
+        android:title="@string/preference_arm_nfc_title"
+        android:summary="@string/preference_arm_nfc_summary"
+        android:icon="@drawable/ic_btn_key" />
+
+
+    <Preference
         android:icon="@drawable/ic_btn_bluetooth"
         android:key="@string/preference_bluetooth_permissions_key"
         android:order="@integer/order_device_list_bluetooth_permissions"
@@ -75,5 +86,9 @@
             tools:summary="@string/preference_support_not_purchased_summary"
             tools:title="@string/preference_support_not_purchased_title" />
     </PreferenceCategory>
+    <SwitchPreference
+        android:defaultValue="false"
+        android:key="switch_preference_1"
+        android:title="Switch preference" />
 
 </PreferenceScreen>

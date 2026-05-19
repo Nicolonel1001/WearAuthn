@@ -42,6 +42,8 @@ import me.henneke.wearauthn.bthid.hasCompatibleBondedDevice
 import me.henneke.wearauthn.fido.context.AuthenticatorContext
 import me.henneke.wearauthn.fido.context.armUserVerificationFuse
 import me.henneke.wearauthn.fido.context.getUserVerificationState
+import me.henneke.wearauthn.fido.nfc.NfcAuthenticatorService
+import me.henneke.wearauthn.fido.nfc.NfcAuthenticatorService.NfcUserPresenceGate
 import me.henneke.wearauthn.i
 import me.henneke.wearauthn.isDeveloperModeEnabled
 import me.henneke.wearauthn.sync.UnlockComplicationListenerService
@@ -74,6 +76,10 @@ class AuthenticatorMainMenu : PreferenceFragment(), CoroutineScope, Logging {
     private lateinit var singleFactorModeSwitchPreference: SwitchPreference
     private lateinit var manageCredentialsPreference: Preference
     private lateinit var supportPreference: Preference
+
+    private lateinit var armNfcPreference: Preference
+    private lateinit var armNfcTimerPreference : Preference
+    private val uiHandler = Handler()
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -129,6 +135,15 @@ class AuthenticatorMainMenu : PreferenceFragment(), CoroutineScope, Logging {
             intent.`package` = BuildConfig.APPLICATION_ID
         }
         supportPreference = findPreference(getString(R.string.preference_support_key))
+        armNfcPreference = findPreference(getString(R.string.preference_arm_nfc_key))
+        armNfcPreference.setOnPreferenceClickListener({
+            NfcUserPresenceGate.arm()
+            uiHandler.removeCallbacks(armTimerRunnable)
+            uiHandler.post(armTimerRunnable)
+            true
+        })
+        armNfcTimerPreference = findPreference(("preference_arm_nfc_timer_key"))
+        //armNfcTimerPreference.
     }
 
     override fun onResume() {
@@ -163,6 +178,7 @@ class AuthenticatorMainMenu : PreferenceFragment(), CoroutineScope, Logging {
     override fun onPause() {
         super.onPause()
         context?.unregisterReceiver(bluetoothBroadcastReceiver)
+
     }
 
     override fun onDetach() {
@@ -568,5 +584,20 @@ class AuthenticatorMainMenu : PreferenceFragment(), CoroutineScope, Logging {
         private const val REQUEST_CODE_ENABLE_BLUETOOTH = 1
         private const val REQUEST_CODE_MAKE_DISCOVERABLE = 2
         private const val REQUEST_CODE_REQUEST_BLUETOOTH_PERMISSIONS = 3
+    }
+    private val armTimerRunnable = object : Runnable {
+        override fun run() {
+            val remaining = NfcUserPresenceGate.getTimer()
+
+            if (remaining > 0) {
+                armNfcTimerPreference.summary =
+                    "Time remaining: ${remaining}s"
+
+                uiHandler.postDelayed(this, 1000)
+
+            } else {
+                armNfcTimerPreference.summary = "Not armed"
+            }
+        }
     }
 }

@@ -58,7 +58,7 @@
     <string name="preference_single_factor_mode_title">Go passwordless</string>
     <string name="preference_credential_management_title">Manage credentials for passwordless login</string>
     <string name="preference_about_title">About</string>
-    <string name="preference_title">Use via Bluetooth with</string>
+    <string name="preference_title">Use via NFC </string>
     <string name="preference_category_advanced_title">Advanced</string>
     <string name="preference_category_bluetooth_title" translatable="false">Bluetooth</string>
     <string name="credential_management_title_no_credentials">No credentials for passwordless login</string>
@@ -95,4 +95,7 @@
     <string name="preference_log_level_dialog_title">Choose a log level</string>
     <string name="preference_log_level_dialog_message">Logs may contain personal information on \"Debug\" or \"Verbose\".</string>
     <string name="status_bluetooth_permissions_required">Bluetooth permission not granted</string>
+    <string name="preference_arm_nfc_key" translatable="false">preference_arm_nfc</string>
+    <string name="preference_arm_nfc_title" translatable="false">Allow next NFC authentication</string>
+    <string name="preference_arm_nfc_summary" translatable="false">for 30 seconds</string>
 </resources>
