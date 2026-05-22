@@ -588,7 +588,7 @@ object Authenticator : Logging {
                 GET_INFO_RESPONSE_TRANSPORTS to CborArray(
                     arrayOf(
                         CborTextString("nfc"),
-                        CborTextString("usb")
+                        //CborTextString("usb")
                     )
                 ),
                 GET_INFO_RESPONSE_ALGORITHMS to CborArray(

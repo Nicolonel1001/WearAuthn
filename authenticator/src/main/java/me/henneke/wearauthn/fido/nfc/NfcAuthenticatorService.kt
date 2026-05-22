@@ -76,6 +76,9 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
     }
 
     override fun processCommandApdu(commandApdu: ByteArray, extras: Bundle?): ByteArray? {
+        if (!NfcUserPresenceGate.isArmed())
+            return StatusWord.CONDITIONS_NOT_SATISFIED.value.asByteArray()
+
         v { "<- ${Hex.bytesToStringUppercase(commandApdu)}" }
         val rawCommandApdu = commandApdu.asUByteArray()
         if (SELECT_FIDO_APDUS.any { rawCommandApdu.contentEquals(it) }) {
@@ -238,7 +241,7 @@ class NfcAuthenticatorService : HostApduService(), CoroutineScope {
 
         override suspend fun confirmRequestWithUser(info: RequestInfo): Boolean {
 
-            return NfcUserPresenceGate.consumeArmed()
+            return NfcUserPresenceGate.isArmed()
         }
 
         override suspend fun confirmTransactionWithUser(rpId: String, prompt: String): String? {
